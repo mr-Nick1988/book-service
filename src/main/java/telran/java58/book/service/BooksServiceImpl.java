@@ -100,12 +100,7 @@ public class BooksServiceImpl implements BookService {
     @Override
     @Transactional(readOnly = true)
     public Iterable<String> findPublishersByAuthor(String authorName) {
-        try (Stream<Book> stream = bookRepository.findByAuthorsAuthorName(authorName)) {
-            return stream
-                    .map(b -> b.getPublisher().getPublisherName())
-                    .distinct()
-                    .collect(Collectors.toList());
-        }
+        return bookRepository.findPublishersByAuthor(authorName);
     }
 
     @Override
