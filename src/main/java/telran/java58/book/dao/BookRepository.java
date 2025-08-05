@@ -11,11 +11,11 @@ import telran.java58.book.model.Book;
 
 public interface BookRepository extends JpaRepository<Book, String> {
 
-    Stream<Book> findByAuthorsAuthorName(String authorName);
+    Stream<Book> findByAuthorsAuthorNameIgnoreCase(String authorName);
 
-    Stream<Book> findByPublisherPublisherName(String publisherName);
+    Stream<Book> findByPublisherPublisherNameIgnoreCase(String publisherName);
 
-    @Query("SELECT DISTINCT b.publisher.publisherName FROM Book b JOIN b.authors a WHERE a.authorName = :authorName")
-    List<String> findPublishersByAuthor(@Param("authorName") String authorName);
+    void deleteByAuthorsAuthorNameIgnoreCase(String authorName);
+
 
 }

@@ -19,6 +19,4 @@ public class ModelMapperConfiguration {
                 .setMatchingStrategy(MatchingStrategies.STRICT);
         return mapper;
     }
-
-
 }
