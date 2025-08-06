@@ -3,6 +3,7 @@ package telran.java58.book.service;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import telran.java58.book.dao.AuthorRepository;
 import telran.java58.book.dao.BookRepository;
 import telran.java58.book.dao.PublisherRepository;
@@ -13,12 +14,9 @@ import telran.java58.book.dto.exceptions.NotFoundException;
 import telran.java58.book.model.Author;
 import telran.java58.book.model.Book;
 import telran.java58.book.model.Publisher;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -70,17 +68,19 @@ public class BooksServiceImpl implements BookService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Iterable<BookDto> findBooksByAuthor(String authorName) {
-        return bookRepository.findByAuthorsAuthorNameIgnoreCase(authorName)
+        Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
+        return author.getBooks()
+                .stream()
                 .map(b -> modelMapper.map(b, BookDto.class))
                 .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public Iterable<BookDto> findBooksPublisher(String publisherName) {
-        return bookRepository.findByPublisherPublisherNameIgnoreCase(publisherName)
+        Publisher publisher = publisherRepository.findById(publisherName).orElseThrow(NotFoundException::new);
+        return publisher.getBooks()
+                .stream()
                 .map(b -> modelMapper.map(b, BookDto.class))
                 .toList();
     }
@@ -95,17 +95,17 @@ public class BooksServiceImpl implements BookService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Iterable<String> findPublishersByAuthor(String authorName) {
-        return publisherRepository.findPublishersByAuthor(authorName);
+        return publisherRepository.findByDistinctByBooksAuthorsAuthorNameIgnoreCase(authorName)
+                .map(Publisher::getPublisherName)
+                .toList();
     }
 
     @Override
     @Transactional
     public AuthorDto removeAuthor(String authorName) {
         Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
-//        bookRepository.findByAuthorsAuthorNameIgnoreCase(authorName)
-//                .forEach(b -> bookRepository.delete(b));
-        bookRepository.deleteByAuthorsAuthorNameIgnoreCase(authorName);
         authorRepository.delete(author);
         return modelMapper.map(author, AuthorDto.class);
     }
