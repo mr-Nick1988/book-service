@@ -97,7 +97,7 @@ public class BooksServiceImpl implements BookService {
     @Override
     @Transactional(readOnly = true)
     public Iterable<String> findPublishersByAuthor(String authorName) {
-        return publisherRepository.findByDistinctByBooksAuthorsAuthorNameIgnoreCase(authorName)
+        return publisherRepository.findDistinctByBooksAuthorsAuthorNameIgnoreCase(authorName)
                 .map(Publisher::getPublisherName)
                 .toList();
     }
@@ -106,6 +106,12 @@ public class BooksServiceImpl implements BookService {
     @Transactional
     public AuthorDto removeAuthor(String authorName) {
         Author author = authorRepository.findById(authorName).orElseThrow(NotFoundException::new);
+        author.getBooks().forEach(book -> {
+            book.getAuthors().remove(author);     //книга без автора,я не мог так сделать.
+            if (book.getAuthors().isEmpty()) {
+                bookRepository.delete(book);
+            }
+        });
         authorRepository.delete(author);
         return modelMapper.map(author, AuthorDto.class);
     }

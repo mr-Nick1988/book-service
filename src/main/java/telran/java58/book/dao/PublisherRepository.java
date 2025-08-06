@@ -15,6 +15,6 @@ public interface PublisherRepository extends JpaRepository<Publisher, String> {
 //    @Query("SELECT DISTINCT b.publisher.publisherName FROM Book b JOIN b.authors a WHERE a.authorName = :authorName")
 //    List<String> findPublishersByAuthor(@Param("authorName") String authorName);
 
-    Stream<Publisher> findByDistinctByBooksAuthorsAuthorNameIgnoreCase(String name);
+    Stream<Publisher> findDistinctByBooksAuthorsAuthorNameIgnoreCase(String name);
 
 }
